@@ -3173,10 +3173,10 @@ function openPrintCadastreSheet(featInput) {
     const scrollArea = document.getElementById('print-modal-scroll');
     if (scrollArea) scrollArea.scrollTop = 0;
 
-    // Configuração do mapa de impressão: Google Maps Cartográfico e Bairro Completo como padrões iniciais
+    // Configuração do mapa de impressão: Google Maps Cartográfico e Focar no Lote como padrões iniciais
     AppState.printState = AppState.printState || {};
     AppState.printState.basemapType = 'carto';
-    AppState.printState.viewMode = 'bairro';
+    AppState.printState.viewMode = 'lot';
 
     const btnCarto = document.getElementById('btn-print-basemap-carto');
     const btnSat = document.getElementById('btn-print-basemap-sat');
@@ -3185,8 +3185,8 @@ function openPrintCadastreSheet(featInput) {
 
     const btnViewBairro = document.getElementById('btn-print-view-bairro');
     const btnViewLot = document.getElementById('btn-print-view-lot');
-    if (btnViewBairro) btnViewBairro.classList.add('active');
-    if (btnViewLot) btnViewLot.classList.remove('active');
+    if (btnViewLot) btnViewLot.classList.add('active');
+    if (btnViewBairro) btnViewBairro.classList.remove('active');
 
     // Renderiza o mapa da planta de situação com todos os lotes do bairro e o lote centralizado
     renderPrintCadastreMap(feat, frontingInfo);
@@ -3234,9 +3234,9 @@ function renderPrintCadastreMap(targetFeat, frontingInfo) {
     AppState.printState = AppState.printState || {};
     AppState.printState.map = map;
     AppState.printState.currentFeat = targetFeat;
-    // O mapa inicial OBRIGATORIAMENTE deve ser o cartográfico do Google Maps
+    // O mapa inicial OBRIGATORIAMENTE deve ser o cartográfico do Google Maps com Focar no Lote ativo
     AppState.printState.basemapType = AppState.printState.basemapType || 'carto';
-    AppState.printState.viewMode = AppState.printState.viewMode || 'bairro';
+    AppState.printState.viewMode = AppState.printState.viewMode || 'lot';
 
     const targetProps = targetFeat.properties || {};
     const targetLayer = L.geoJSON(targetFeat);
