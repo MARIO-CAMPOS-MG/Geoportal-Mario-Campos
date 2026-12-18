@@ -3432,14 +3432,29 @@ function renderPrintCadastreMap(targetFeat, frontingInfo) {
     // Escala métrica no canto inferior esquerdo
     L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
 
-    // Garante enquadramento perfeito após renderização do modal
+    // Se o usuário ajustar manualmente o zoom/posição antes da estabilização inicial, preserva a escolha dele
+    let userAdjustedInitialView = false;
+    const markUserAdjusted = () => { userAdjustedInitialView = true; };
+    map.once('zoomstart', markUserAdjusted);
+    map.once('dragstart', markUserAdjusted);
+
+    // Garante enquadramento inicial após renderização do modal (apenas se o usuário não alterou a escala)
     setTimeout(() => {
-      if (map) {
-        map.invalidateSize();
-        if (AppState.printState.viewMode === 'lot') {
-          map.fitBounds(targetBounds, { padding: [60, 60], maxZoom: 18 });
+      if (map && AppState.printState && AppState.printState.map === map) {
+        map.off('zoomstart', markUserAdjusted);
+        map.off('dragstart', markUserAdjusted);
+        if (userAdjustedInitialView) {
+          const curCenter = map.getCenter();
+          const curZoom = map.getZoom();
+          map.invalidateSize({ animate: false, pan: false });
+          map.setView(curCenter, curZoom, { animate: false });
         } else {
-          map.fitBounds(symmetricBairroBounds, { padding: [15, 15] });
+          map.invalidateSize({ animate: false, pan: false });
+          if (AppState.printState.viewMode === 'lot') {
+            map.fitBounds(targetBounds, { padding: [60, 60], maxZoom: 18 });
+          } else {
+            map.fitBounds(symmetricBairroBounds, { padding: [15, 15] });
+          }
         }
       }
     }, 250);
@@ -3532,14 +3547,13 @@ function printCadastreDocument() {
     scrollArea.scrollLeft = 0;
   }
 
-  // Sincroniza dimensões do mapa Leaflet para saída gráfica perfeita
+  // Sincroniza dimensões do mapa Leaflet preservando exatamente a escala (zoom) e o centro definidos pelo usuário
   if (AppState.printState && AppState.printState.map) {
-    AppState.printState.map.invalidateSize();
-    if (AppState.printState.viewMode === 'lot' && AppState.printState.targetBounds) {
-      AppState.printState.map.fitBounds(AppState.printState.targetBounds, { padding: [60, 60], maxZoom: 18 });
-    } else if (AppState.printState.bairroViewBounds) {
-      AppState.printState.map.fitBounds(AppState.printState.bairroViewBounds, { padding: [15, 15] });
-    }
+    const printMap = AppState.printState.map;
+    const currentCenter = printMap.getCenter();
+    const currentZoom = printMap.getZoom();
+    printMap.invalidateSize({ animate: false, pan: false });
+    printMap.setView(currentCenter, currentZoom, { animate: false });
   }
 
   // Pequeno timeout para o navegador renderizar todas as camadas e estilos antes de abrir a janela de impressão
