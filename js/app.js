@@ -2418,16 +2418,62 @@ function setupCharts() {
 function initUIControls() {
   const sidebar = document.getElementById('sidebar');
   const toggleBtn = document.getElementById('sidebar-toggle');
+  const mapContainer = document.querySelector('.map-container');
+
+  // Observa redimensionamento do container do mapa para expandir/recalcular tiles suavemente
+  if (mapContainer && typeof ResizeObserver !== 'undefined') {
+    const mapResizeObserver = new ResizeObserver(() => {
+      if (AppState.map) {
+        AppState.map.invalidateSize({ animate: false, pan: false });
+      }
+    });
+    mapResizeObserver.observe(mapContainer);
+  }
+
+  // Recalcula o mapa também ao finalizar a transição CSS da barra lateral
+  if (sidebar) {
+    sidebar.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'margin-left' && AppState.map) {
+        AppState.map.invalidateSize({ animate: false });
+      }
+    });
+  }
+
   toggleBtn.addEventListener('click', () => {
     sidebar.classList.toggle('collapsed');
+    const isCollapsed = sidebar.classList.contains('collapsed');
     const icon = toggleBtn.querySelector('i');
-    if (sidebar.classList.contains('collapsed')) {
+    if (isCollapsed) {
       icon.className = 'fa-solid fa-chevron-right';
+      toggleBtn.title = 'Expandir Painel de Camadas';
     } else {
       icon.className = 'fa-solid fa-chevron-left';
+      toggleBtn.title = 'Recolher Painel de Camadas';
     }
-    setTimeout(() => AppState.map.invalidateSize(), 300);
+    setTimeout(() => {
+      if (AppState.map) AppState.map.invalidateSize({ animate: false });
+    }, 320);
   });
+
+  // Botão de recolher/expandir o seletor de mapas de fundo
+  const basemapSwitcher = document.getElementById('basemap-switcher');
+  const basemapToggleBtn = document.getElementById('basemap-toggle');
+  if (basemapSwitcher && basemapToggleBtn) {
+    basemapToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isCollapsed = basemapSwitcher.classList.toggle('collapsed');
+      const chevron = basemapToggleBtn.querySelector('.basemap-chevron');
+      if (chevron) {
+        chevron.className = isCollapsed
+          ? 'fa-solid fa-chevron-left basemap-chevron'
+          : 'fa-solid fa-chevron-right basemap-chevron';
+      }
+      basemapToggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+      basemapToggleBtn.title = isCollapsed
+        ? 'Expandir opções de mapas'
+        : 'Recolher opções de mapas';
+    });
+  }
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {

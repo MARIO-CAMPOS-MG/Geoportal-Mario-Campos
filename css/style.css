@@ -211,18 +211,21 @@ body {
 /* SIDEBAR */
 .sidebar {
   width: var(--sidebar-width);
+  flex-shrink: 0;
   background: var(--bg-sidebar);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   z-index: 500;
   box-shadow: var(--shadow-lg);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
   position: relative;
+  margin-left: 0;
 }
 
 .sidebar.collapsed {
-  transform: translateX(-100%);
+  margin-left: calc(var(--sidebar-width) * -1);
+  box-shadow: none;
 }
 
 .sidebar-toggle-btn {
@@ -784,6 +787,7 @@ body {
    ======================================================= */
 .map-container {
   flex: 1;
+  min-width: 0;
   height: 100%;
   position: relative;
 }
@@ -794,7 +798,7 @@ body {
   z-index: 10;
 }
 
-/* BASEMAP SWITCHER (CARD FLUTUANTE) */
+/* BASEMAP SWITCHER (CARD FLUTUANTE RETRÁTIL) */
 .basemap-switcher {
   position: absolute;
   top: 16px;
@@ -804,14 +808,83 @@ body {
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 8px;
+  padding: 6px;
   box-shadow: var(--shadow-lg);
   display: flex;
-  gap: 8px;
+  align-items: stretch;
+  gap: 6px;
+  transition: padding 0.25s ease, gap 0.25s ease;
+}
+
+.basemap-switcher.collapsed {
+  padding: 5px;
+  gap: 0;
+  align-items: center;
+}
+
+.basemap-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 26px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease, padding 0.25s ease;
+}
+
+.basemap-toggle-btn:hover {
+  background: #eff6ff;
+  color: var(--primary);
+  border-color: #bfdbfe;
+}
+
+.basemap-toggle-label {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.basemap-switcher.collapsed .basemap-toggle-btn {
+  width: auto;
+  height: 32px;
+  padding: 0 10px;
+  background: #ffffff;
+}
+
+.basemap-switcher.collapsed .basemap-toggle-label {
+  display: inline-flex;
+}
+
+.basemap-options-wrap {
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  max-width: 440px;
+  max-height: 96px;
+  opacity: 1;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+}
+
+.basemap-switcher.collapsed .basemap-options-wrap {
+  max-width: 0;
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .basemap-option {
   width: 90px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -846,12 +919,13 @@ body {
   font-weight: 600;
   color: var(--text-main);
   text-align: center;
+  white-space: nowrap;
 }
 
 /* FLOATING TOOLBAR */
 .map-toolbar {
   position: absolute;
-  top: 110px;
+  top: 120px;
   right: 16px;
   z-index: 400;
   background: rgba(255, 255, 255, 0.95);
@@ -863,6 +937,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.basemap-switcher.collapsed + .map-toolbar {
+  top: 68px;
 }
 
 .tool-btn {
@@ -1194,6 +1273,8 @@ body.measuring-active .leaflet-drag-target .measure-vertex-handle {
   }
   .sidebar {
     position: absolute;
+    left: 0;
+    top: 0;
     height: 100%;
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
   }
