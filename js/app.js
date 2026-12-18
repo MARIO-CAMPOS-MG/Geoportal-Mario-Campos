@@ -3228,7 +3228,9 @@ function renderPrintCadastreMap(targetFeat, frontingInfo) {
       dragging: true,
       scrollWheelZoom: true,
       doubleClickZoom: true,
-      boxZoom: false
+      boxZoom: false,
+      minZoom: 11,
+      maxZoom: 22
     });
 
     AppState.printState = AppState.printState || {};
@@ -3301,12 +3303,16 @@ function renderPrintCadastreMap(targetFeat, frontingInfo) {
       );
     }
 
+    const focusCenter = tCenter || targetBounds.getCenter();
+    const defaultLotScaleZoom = 20; // Escala métrica inicial de 10 m em Mário Campos
+
     AppState.printState.targetBounds = targetBounds;
+    AppState.printState.targetCenter = focusCenter;
     AppState.printState.bairroViewBounds = symmetricBairroBounds;
 
-    // 3. Enquadramento inicial (padrão: Bairro Completo com lote centralizado)
+    // 3. Enquadramento inicial (padrão: Focar no Lote na escala de 10m, ajustável livremente depois)
     if (AppState.printState.viewMode === 'lot') {
-      map.fitBounds(targetBounds, { padding: [60, 60], maxZoom: 18 });
+      map.setView(focusCenter, defaultLotScaleZoom, { animate: false });
     } else {
       map.fitBounds(symmetricBairroBounds, { padding: [15, 15] });
     }
@@ -3451,7 +3457,7 @@ function renderPrintCadastreMap(targetFeat, frontingInfo) {
         } else {
           map.invalidateSize({ animate: false, pan: false });
           if (AppState.printState.viewMode === 'lot') {
-            map.fitBounds(targetBounds, { padding: [60, 60], maxZoom: 18 });
+            map.setView(focusCenter, defaultLotScaleZoom, { animate: false });
           } else {
             map.fitBounds(symmetricBairroBounds, { padding: [15, 15] });
           }
@@ -3476,8 +3482,11 @@ function switchPrintMapView(viewMode) {
   if (btnLot) btnLot.classList.toggle('active', viewMode === 'lot');
 
   const map = AppState.printState.map;
-  if (viewMode === 'lot' && AppState.printState.targetBounds) {
-    map.fitBounds(AppState.printState.targetBounds, { padding: [60, 60], maxZoom: 18 });
+  if (viewMode === 'lot') {
+    const focusCenter = AppState.printState.targetCenter || (AppState.printState.targetBounds ? AppState.printState.targetBounds.getCenter() : null);
+    if (focusCenter) {
+      map.setView(focusCenter, 20);
+    }
   } else if (AppState.printState.bairroViewBounds) {
     map.fitBounds(AppState.printState.bairroViewBounds, { padding: [15, 15] });
   }
